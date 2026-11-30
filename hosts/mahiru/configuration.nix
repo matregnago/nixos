@@ -8,6 +8,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./tailscale-serve.nix
   ];
 
   sops = {
@@ -21,9 +22,13 @@
       "pterodactyl/hashids" = {
         owner = config.services.pterodactyl.panel.user;
       };
-      "wings/token" = {};
-      "wings/token_id" = {};
-      "cloudflared/credentials" = {};
+      "wings/token" = { };
+      "wings/token_id" = { };
+      "cloudflared/credentials" = { };
+      "hermes/desktop-token" = {
+        owner = config.services.hermes-agent.user;
+        mode = "0400";
+      };
     };
   };
 
@@ -144,12 +149,21 @@
     };
   };
 
-   services.hermes-agent = {
+  services.hermes-agent = {
     enable = true;
     addToSystemPackages = true;
+
+    settings.dashboard.public_url = "https://mahiru.quaver-richter.ts.net";
+
+    backend = {
+      mode = "serve";
+      host = "127.0.0.1";
+      port = 9119;
+      sessionTokenFile = config.sops.secrets."hermes/desktop-token".path;
+    };
   };
 
-   services.tailscale.enable = true;
+  services.tailscale.enable = true;
 
   nix.settings.experimental-features = [
     "nix-command"
