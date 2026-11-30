@@ -27,6 +27,7 @@ in
     ./kanshi.nix
     ./theme.nix
     ./yazi.nix
+    ./hermes-agent.nix
   ];
   home.packages =
     (with pkgs; [

@@ -69,6 +69,7 @@
             noctalia.homeModules.default
             spicetify-nix.homeManagerModules.spicetify
             nix-doom-emacs-unstraightened.homeModule
+            hermes-agent.homeManagerModules.default
             ./modules/home.nix
           ];
         };
@@ -81,7 +82,6 @@
         modules = [
           ./hosts/lain/configuration.nix
           sops-nix.nixosModules.sops
-          home-manager.nixosModules.home-manager
           (mkHomeManager "matheus")
         ];
       };
@@ -91,7 +91,6 @@
         modules = [
           ./hosts/kaori/configuration.nix
           sops-nix.nixosModules.sops
-          home-manager.nixosModules.home-manager
           (mkHomeManager "matheus")
         ];
       };
