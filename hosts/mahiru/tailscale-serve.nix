@@ -8,6 +8,10 @@ let
       flag = "--https=443";
       target = "http://127.0.0.1:9119";
     };
+    t3code = {
+      flag = "--https=8443";
+      target = "http://127.0.0.1:3773";
+    };
   };
 in
 {

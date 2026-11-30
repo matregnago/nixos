@@ -1,10 +1,16 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }:
 
+let
+  llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  t3code = llm-agents.t3code;
+  t3User = config.users.users.matheus;
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -74,12 +80,18 @@
     ];
   };
 
-  environment.systemPackages = with pkgs; [
-    vim
-    wget
-    openssl
-    git
-  ];
+  environment.systemPackages =
+    (with pkgs; [
+      vim
+      wget
+      openssl
+      git
+    ])
+    ++ [
+      t3code
+      llm-agents.codex
+      llm-agents.claude-code
+    ];
 
   services.openssh = {
     enable = true;
@@ -170,6 +182,44 @@
   };
 
   services.tailscale.enable = true;
+
+  systemd.services.t3code = {
+    description = "T3 Code server";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+
+    environment = {
+      HOME = t3User.home;
+      T3CODE_HOME = "${t3User.home}/.t3";
+    };
+
+    path = with pkgs; [
+      bash
+      coreutils
+      git
+      gh
+      nix
+      openssh
+      ripgrep
+      config.services.tailscale.package
+    ];
+
+    serviceConfig = {
+      User = t3User.name;
+      Group = t3User.group;
+      WorkingDirectory = t3User.home;
+      ExecStart = "${lib.getExe' t3code "t3"} serve --host 127.0.0.1 --port 3773";
+      Restart = "on-failure";
+      RestartSec = "5s";
+      UMask = "0077";
+    };
+  };
+
+  systemd.services.tailscale-serve-t3code = {
+    wants = [ "t3code.service" ];
+    after = [ "t3code.service" ];
+  };
 
   nix.settings.experimental-features = [
     "nix-command"
