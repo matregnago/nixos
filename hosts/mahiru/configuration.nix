@@ -153,7 +153,13 @@
     enable = true;
     addToSystemPackages = true;
 
-    settings.dashboard.public_url = "https://mahiru.quaver-richter.ts.net";
+    settings = {
+      dashboard.public_url = "https://mahiru.quaver-richter.ts.net";
+      model = {
+        provider = "openai-codex";
+        default = "gpt-6.2-sol";
+      };
+    };
 
     backend = {
       mode = "serve";
