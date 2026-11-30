@@ -93,6 +93,8 @@ in
       llm-agents.claude-code
     ];
 
+  programs.ssh.extraConfig = builtins.readFile ../../modules/ssh-hosts.conf;
+
   services.openssh = {
     enable = true;
     settings = {
