@@ -1,0 +1,15 @@
+keys:
+  - &lain age1ahapy4wvymplm86hl7qptws3pg7x7hgumwzxk2mcknj7euzd6aws42dwat
+  - &mahiru age1rgzywmx6p2kh0gj8ys48c7gt54mm2az5nupr485erakn3q4j4dlsf8rq7y
+creation_rules:
+  - path_regex: ^hosts/lain/secrets\.yaml$
+    key_groups:
+      - age:
+          - *lain
+
+  - path_regex: ^hosts/mahiru/secrets\.yaml$
+    key_groups:
+      - age:
+          - *lain
+          - *mahiru
+

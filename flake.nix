@@ -38,6 +38,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -52,6 +56,7 @@
       helium,
       pterodactyl,
       hermes-agent,
+      sops-nix,
       ...
     }@inputs:
     let
@@ -75,6 +80,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/lain/configuration.nix
+          sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           (mkHomeManager "matheus")
         ];
@@ -84,6 +90,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/kaori/configuration.nix
+          sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           (mkHomeManager "matheus")
         ];
@@ -92,6 +99,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/mahiru/configuration.nix
+          sops-nix.nixosModules.sops
           pterodactyl.nixosModules.default
           hermes-agent.nixosModules.default
           { nixpkgs.overlays = [ pterodactyl.overlays.default ]; }

@@ -8,8 +8,24 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./securo.nix
   ];
+
+  sops = {
+    defaultSopsFile = ./secrets.yaml;
+    defaultSopsFormat = "yaml";
+    age.keyFile = "/home/matheus/.config/sops/age/keys.txt";
+    secrets = {
+      "pterodactyl/app_key" = {
+        owner = config.services.pterodactyl.panel.user;
+      };
+      "pterodactyl/hashids" = {
+        owner = config.services.pterodactyl.panel.user;
+      };
+      "wings/token" = {};
+      "wings/token_id" = {};
+      "cloudflared/credentials" = {};
+    };
+  };
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -81,16 +97,14 @@
     };
   };
 
-  # Secrets ficam fora do repo, em /var/lib/secrets na propria maquina.
-  # Os caminhos precisam ser strings (entre aspas) para nao irem pro /nix/store.
   services.pterodactyl.panel = {
     enable = true;
     enableNginx = false;
     app = {
-      keyFile = "/var/lib/secrets/pterodactyl/app.key";
+      keyFile = config.sops.secrets."pterodactyl/app_key".path;
       url = "https://painel.matregnago.com";
     };
-    hashids.saltFile = "/var/lib/secrets/pterodactyl/hashids";
+    hashids.saltFile = config.sops.secrets."pterodactyl/hashids".path;
     user = "caddy";
     group = "caddy";
     # Banco local autentica via unix socket como o usuario caddy, sem senha
@@ -105,8 +119,8 @@
       remote = "https://painel.matregnago.com";
     };
     secrets = {
-      tokenIdFile = "/var/lib/secrets/wings/token_id";
-      tokenFile = "/var/lib/secrets/wings/token";
+      tokenIdFile = config.sops.secrets."wings/token_id".path;
+      tokenFile = config.sops.secrets."wings/token".path;
     };
   };
 
@@ -120,7 +134,7 @@
     enable = true;
     tunnels = {
       "fcb4cc63-6176-40ac-92ae-67e89d97146f" = {
-        credentialsFile = "/var/lib/secrets/cloudflared/fcb4cc63-6176-40ac-92ae-67e89d97146f.json";
+        credentialsFile = config.sops.secrets."cloudflared/credentials".path;
         default = "http_status:404";
         ingress = {
           "painel.matregnago.com" = "http://localhost:6769";
@@ -134,7 +148,7 @@
     enable = true;
     addToSystemPackages = true;
   };
-   
+
    services.tailscale.enable = true;
 
   nix.settings.experimental-features = [
