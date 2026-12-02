@@ -95,6 +95,7 @@ in
       lsof
       nixfmt
       go
+      (callPackage ../../pkgs/openproject-cli.nix {})
     ])
     ++ [
       t3code
