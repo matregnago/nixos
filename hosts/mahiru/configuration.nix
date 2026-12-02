@@ -84,7 +84,11 @@ in
   users.users.matheus = {
     isNormalUser = true;
     linger = true;
-    extraGroups = [ "wheel" ];
+    extraGroups = [
+      "wheel"
+      "docker"
+      "networkmanager"
+    ];
     packages = with pkgs; [
       tree
     ];
@@ -110,7 +114,7 @@ in
       nixfmt
       go
       podman-compose
-      (callPackage ../../pkgs/openproject-cli.nix {})
+      (callPackage ../../pkgs/openproject-cli.nix { })
     ])
     ++ [
       t3code
