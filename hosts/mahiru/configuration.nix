@@ -59,6 +59,19 @@ in
     firewall = {
       enable = true;
       allowedTCPPorts = [ 22 ];
+      interfaces = {
+        eno2.allowedTCPPorts = [
+          8000
+          8081
+          18443
+        ];
+        tailscale0.allowedTCPPorts = [
+          3050
+          8000
+          8081
+          18443
+        ];
+      };
     };
     nameservers = [
       "1.1.1.1"
@@ -70,6 +83,7 @@ in
 
   users.users.matheus = {
     isNormalUser = true;
+    linger = true;
     extraGroups = [ "wheel" ];
     packages = with pkgs; [
       tree
@@ -95,6 +109,7 @@ in
       lsof
       nixfmt
       go
+      podman-compose
       (callPackage ../../pkgs/openproject-cli.nix {})
     ])
     ++ [
@@ -154,6 +169,11 @@ in
   };
 
   virtualisation.docker.enable = true;
+  virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
+  virtualisation.podman = {
+    enable = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
   programs.bash = {
     shellAliases = {
       rebuild = "sudo nixos-rebuild switch --flake ~/nixos-config#mahiru";
