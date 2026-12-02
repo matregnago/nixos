@@ -82,10 +82,19 @@ in
 
   environment.systemPackages =
     (with pkgs; [
+      stdenv
+      ripgrep
+      fzf
+      jq
+      fd
       vim
       wget
       openssl
       git
+      direnv
+      lsof
+      nixfmt
+      go
     ])
     ++ [
       t3code
