@@ -120,6 +120,7 @@ in
       t3code
       llm-agents.codex
       llm-agents.claude-code
+      llm-agents.antigravity-cli
     ];
 
   programs.ssh.extraConfig = builtins.readFile ../../modules/ssh-hosts.conf;

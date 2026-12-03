@@ -75,6 +75,7 @@ in
       codex
       llm-agents.claude-code
       llm-agents.t3code-desktop
+      llm-agents.antigravity-cli
     ];
 
   programs.home-manager.enable = true;
